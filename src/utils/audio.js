@@ -71,10 +71,30 @@ export async function getAudioUrl(text, style = 'statement') {
   return null;
 }
 
-export async function narrate(segments, audioEnabled = false) {
-  // Voice narration completely removed as requested
+export async function narrate(segments, audioEnabled = true) {
   stopNarration();
-  return;
+  if (!audioEnabled || !segments || segments.length === 0) {
+    return;
+  }
+
+  const queue = {};
+  currentQueue = queue;
+
+  for (const seg of segments) {
+    if (currentQueue !== queue) break;
+    const text = typeof seg === 'string' ? seg : seg?.text;
+    const style = (typeof seg === 'object' && seg?.style) || 'statement';
+    if (!text) continue;
+
+    const url = await getAudioUrl(text, style);
+    if (currentQueue !== queue) break;
+
+    if (url) {
+      await playAudioUrl(url, queue);
+    } else {
+      await playBrowserSpeech(text, queue);
+    }
+  }
 }
 
 function playAudioUrl(url, queue) {

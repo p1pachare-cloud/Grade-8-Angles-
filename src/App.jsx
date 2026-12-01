@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Home } from 'lucide-react';
+import { Home, Volume2, VolumeX } from 'lucide-react';
 import FloatingGeometry from './components/FloatingGeometry';
 import JourneyBar from './components/JourneyBar';
 import IntroScreen from './components/IntroScreen';
@@ -18,7 +18,7 @@ export default function App() {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1000000000));
   const [retryCounters, setRetryCounters] = useState(Array(10).fill(0));
   const [glossary, setGlossary] = useState('neutral');
-  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [audioEnabled, setAudioEnabled] = useState(true);
 
   const [xp, setXp] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -152,13 +152,26 @@ export default function App() {
     <div className="app-container">
       <FloatingGeometry />
 
-      {/* Top Header Controls: Home button */}
+      {/* Top Header Controls: Home button & Audio toggle */}
       {phase !== 'intro' && (
         <button className="home-btn" onClick={goHome} title="Return to Intro">
           <Home size={18} />
           <span>Home</span>
         </button>
       )}
+      <button
+        className="audio-toggle-btn"
+        onClick={() => {
+          setAudioEnabled((prev) => {
+            if (prev) stopNarration();
+            return !prev;
+          });
+        }}
+        title={audioEnabled ? 'Mute Audio' : 'Enable Audio'}
+        aria-label={audioEnabled ? 'Mute Audio' : 'Enable Audio'}
+      >
+        {audioEnabled ? <Volume2 size={22} color="#ffd54f" /> : <VolumeX size={22} color="#94a3b8" />}
+      </button>
 
       {/* Top Journey Bar */}
       <JourneyBar
